@@ -10,7 +10,7 @@ Modul saling berkaitan, jadi disarankan dibaca berurutan dari 01 ke 03.
 |----|-------|-------------|-----|--------|
 | 01 | Galat Pengukuran Tegangan dan Arus Listrik | Mengapa alat ukur selalu menimbulkan galat (efek pembebanan, resolusi, derau) dan cara memitigasinya | [PDF](01-galat-pengukuran/galat-pengukuran.pdf) | [.tex](01-galat-pengukuran/galat-pengukuran.tex) |
 | 02 | Jembatan Wheatstone | Mengukur hambatan dengan metode nol, jembatan seimbang dan tidak seimbang, penerapannya pada sensor | [PDF](02-jembatan-wheatstone/jembatan-wheatstone.pdf) | [.tex](02-jembatan-wheatstone/jembatan-wheatstone.tex) |
-| 03 | Transformasi Y-Δ (Wye-Delta) | Mengganti sebagian rangkaian dengan bentuk ekivalen, termasuk untuk menyelesaikan jembatan Wheatstone tidak seimbang | [PDF](03-transformasi-y-delta/transformasi-y-delta.pdf) | [.tex](03-transformasi-y-delta/transformasi-y-delta.tex) |
+| 03 | Transformasi Y-Δ (Wye-Delta) | Mengganti sebagian rangkaian dengan bentuk ekivalen, termasuk untuk menyelesaikan jembatan Wheatstone tidak seimbang | [PDF](03-transformasi-wye-delta/transformasi-wye-delta.pdf) | [.tex](03-transformasi-wye-delta/transformasi-wye-delta.tex) |
 
 ## Urutan Baca
 
@@ -39,50 +39,44 @@ Alat yang umum dipakai di semua modul: breadboard, kabel jumper, multimeter digi
 ```
 modul-elektronika/
 ├── README.md
-├── LICENSE
 ├── .gitignore
 ├── common/
-│   └── preamble.tex              # pengaturan bersama (jika dipakai)
+│   └── preamble.tex              # pengaturan bersama semua modul
 ├── 01-galat-pengukuran/
 │   ├── galat-pengukuran.tex
-│   ├── galat-pengukuran.pdf
-│   └── images/
+│   └── galat-pengukuran.pdf
 ├── 02-jembatan-wheatstone/
 │   ├── jembatan-wheatstone.tex
-│   ├── jembatan-wheatstone.pdf
-│   └── images/
-└── 03-transformasi-y-delta/
-    ├── transformasi-y-delta.tex
-    ├── transformasi-y-delta.pdf
-    └── images/
+│   └── jembatan-wheatstone.pdf
+└── 03-transformasi-wye-delta/
+    ├── transformasi-wye-delta.tex
+    └── transformasi-wye-delta.pdf
 ```
 
-Semua gambar rangkaian dibuat langsung dengan TikZ di dalam file `.tex`, jadi folder `images/` hanya dipakai bila ada gambar eksternal.
+Semua gambar rangkaian dibuat langsung dengan TikZ di dalam file `.tex`, sehingga tidak ada file gambar eksternal. Pengaturan yang sama di semua modul (paket, margin, header, footer, dan singkatan satuan) disimpan di `common/preamble.tex`.
 
 ## Cara Compile
 
 Pasang distribusi LaTeX (TeX Live, MiKTeX, atau MacTeX), termasuk paket `babel` dengan dukungan bahasa Indonesia (`bahasa`) dan `tikz`. Masuk ke folder modul yang ingin di-compile, lalu jalankan **dua kali** agar daftar isi dan referensi silang terbentuk dengan benar:
 
 ```bash
-cd 03-transformasi-y-delta
-pdflatex transformasi-y-delta.tex
-pdflatex transformasi-y-delta.tex
+cd 03-transformasi-wye-delta
+pdflatex transformasi-wye-delta.tex
+pdflatex transformasi-wye-delta.tex
 ```
 
 Atau dengan `latexmk`:
 
 ```bash
-latexmk -pdf transformasi-y-delta.tex
+latexmk -pdf transformasi-wye-delta.tex
 ```
 
-Compile dilakukan **dari dalam folder modul**, supaya `\graphicspath{{images/}}` dan `\input` ke folder `common/` terbaca dengan benar. Tanpa instalasi lokal, file `.tex` juga bisa diunggah ke [Overleaf](https://www.overleaf.com/).
+Compile harus dilakukan **dari dalam folder modul**, supaya `\input{../common/preamble}` terbaca dengan benar. Tanpa instalasi lokal, repositori ini juga bisa diunggah utuh ke [Overleaf](https://www.overleaf.com/), lalu pilih file `.tex` dari folder modul sebagai *main document*.
 
 ## Berkontribusi
 
 Koreksi, saran, dan perbaikan sangat diterima. Silakan buka *issue* atau kirim *pull request*. Bila mengubah file `.tex`, compile ulang dan sertakan PDF-nya dalam commit yang sama supaya keduanya tidak selisih.
 
-## Lisensi
+## Penulis
 
-© 2026 Nama Penulis, Fakultas Ilmu Komputer, Universitas Brawijaya.
-
-Materi ini dilisensikan di bawah [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Kamu bebas membagikan dan mengadaptasi dengan mencantumkan atribusi.
+Akhtar Kael, Fakultas Ilmu Komputer, Universitas Brawijaya.
