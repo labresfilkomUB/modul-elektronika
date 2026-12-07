@@ -1,0 +1,445 @@
+\documentclass[12pt]{article}
+\input{../common/preamble}
+\graphicspath{{images/}}
+\renewcommand{\judulheader}{Galat Pengukuran}
+
+\title{\textbf{MEMAHAMI GALAT PENGUKURAN LISTRIK} \\ {\large Penjelasan untuk Pembaca Umum}}
+\date{November 2026}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+\vspace*{2cm}
+
+{\Large \textbf{MEMAHAMI GALAT PENGUKURAN}}\\[4pt]
+{\Large \textbf{TEGANGAN DAN ARUS LISTRIK}}
+
+\vspace{0.5cm}
+\rule{0.6\textwidth}{0.4pt}
+
+\vspace{0.8cm}
+{\large Penjelasan untuk Pembaca Umum}
+
+\vspace{2cm}
+
+{\normalsize
+Fakultas Ilmu Komputer\\
+Universitas Brawijaya
+}
+
+\vfill
+
+{\normalsize November 2026}
+
+\end{titlepage}
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+\thispagestyle{empty}
+
+\newpage 
+
+\setcounter{page}{1}
+\pagestyle{custom}
+
+\section{Pendahuluan}
+
+Setiap kali kita mengukur tegangan atau arus listrik dengan multimeter, osiloskop, atau alat ukur lainnya, angka yang muncul di layar hampir pasti sedikit berbeda dari nilai yang sebenarnya. Perbedaan itu disebut \textbf{galat} (\textit{error}). Galat bukan tanda alatnya rusak atau penggunanya ceroboh. Sebagian galat ada karena alat ukur adalah benda nyata yang punya batas, dan karena proses mengukur itu sendiri ikut mengubah rangkaian yang diukur.
+
+Dokumen ini ditulis untuk pembaca yang belum pernah mempelajarinya, sehingga rumus dikurangi dan diganti dengan alasan, gambar, dan contoh angka. Dokumen ini menjawab tiga pertanyaan:
+\begin{enumerate}
+    \item Mengapa pengukuran tegangan dan arus selalu menghasilkan galat?
+    \item Bagaimana cara memitigasi (mengurangi dan mengendalikan) galat tersebut?
+    \item Bagaimana membuktikannya lewat percobaan sederhana?
+\end{enumerate}
+
+Dokumen ini adalah bagian pertama dari tiga dokumen. Bagian kedua membahas \textit{jembatan Wheatstone}, yaitu salah satu cara cerdas untuk menghindari galat pengukuran, dan bagian ketiga membahas \textit{transformasi Y-$\Delta$}, yaitu teknik untuk menganalisis rangkaian yang jembatannya tidak seimbang.
+
+\subsection{Istilah yang Dipakai}
+Agar tidak bingung, berikut istilah dasar yang akan sering muncul.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{3.2cm}|p{8.8cm}|}
+        \hline
+        \textbf{Istilah} & \textbf{Artinya} \\ \hline
+        Galat (\textit{error}) & Selisih antara hasil ukur dan nilai sebenarnya. \\ \hline
+        Akurasi & Seberapa dekat hasil ukur dengan nilai sebenarnya. \\ \hline
+        Presisi & Seberapa konsisten hasil ukur ketika pengukuran diulang pada hal yang sama. \\ \hline
+        Resolusi & Perubahan terkecil yang dapat ditampilkan alat, misalnya $0{,}01$ V pada layar dengan dua angka desimal. \\ \hline
+        Hambatan masukan & Hambatan yang ``dilihat'' rangkaian saat voltmeter atau osiloskop disambungkan. Disebut juga impedansi masukan. \\ \hline
+        Efek pembebanan & Perubahan nilai pada rangkaian yang terjadi karena alat ukur ikut menarik arus atau menambah hambatan. \\ \hline
+        Derau (\textit{noise}) & Gangguan acak yang membuat hasil ukur bergoyang. \\ \hline
+        Kalibrasi & Pencocokan alat dengan acuan yang nilainya diketahui secara teliti. \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Apa Itu Galat Pengukuran}
+
+\subsection{Nilai Sebenarnya Tidak Pernah Diketahui Persis}
+Kita tidak pernah benar-benar tahu nilai sebenarnya dari suatu besaran. Yang kita punya hanyalah hasil ukur dan perkiraan seberapa jauh hasil itu bisa meleset. Meskipun demikian, galat dapat dinyatakan dengan dua cara:
+\begin{align*}
+    \text{Galat absolut} &= x_{ukur} - x_{benar}\\
+    \text{Galat relatif} &= \frac{x_{ukur} - x_{benar}}{x_{benar}} \times 100\%
+\end{align*}
+Galat relatif lebih berguna karena menunjukkan seberapa besar galat itu dibandingkan nilai yang diukur. Selisih $0{,}1$ V terasa besar saat mengukur $1$ V, tetapi kecil saat mengukur $100$ V.
+
+\subsection{Dua Jenis Galat}
+\begin{itemize}
+    \item \textbf{Galat sistematis}: selalu meleset ke arah yang sama dengan besar yang kurang lebih tetap. Contohnya efek pembebanan, kalibrasi yang bergeser, atau \textit{offset} (alat tidak menunjuk nol saat seharusnya nol). Pengulangan pengukuran \textbf{tidak} menghilangkannya.
+    \item \textbf{Galat acak}: menyebar ke atas dan ke bawah secara tidak teratur, misalnya akibat derau atau fluktuasi sumber. Pengulangan dan perataan dapat mengecilkannya.
+\end{itemize}
+Selain keduanya, ada \textbf{kesalahan manusia}, seperti salah membaca skala, salah memilih rentang, atau sambungan yang longgar. Ini bukan galat alat, tetapi dampaknya sama.
+
+\subsection{Akurasi dan Presisi}
+Akurasi dan presisi sering dikira sama, padahal berbeda. Analogi papan sasaran pada Gambar \ref{fig:target} membantu: titik pusat adalah nilai sebenarnya, dan tiap titik merah adalah satu hasil ukur.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+        \tikzset{tgt/.pic={
+            \foreach \r in {1.2,0.8,0.4}{\draw (0,0) circle (\r);}
+            \draw (-0.15,0) -- (0.15,0); \draw (0,-0.15) -- (0,0.15);
+        }}
+        \begin{scope}[xshift=0cm]
+            \pic at (0,0) {tgt};
+            \foreach \x/\y in {0.05/0.08,-0.1/0.02,0.0/-0.1,0.1/-0.05}{\fill[red] (\x,\y) circle (2pt);}
+            \node at (0,-1.8) {\small (a)};
+        \end{scope}
+        \begin{scope}[xshift=3.2cm]
+            \pic at (0,0) {tgt};
+            \foreach \x/\y in {0.7/0.55,0.78/0.45,0.65/0.48,0.74/0.6}{\fill[red] (\x,\y) circle (2pt);}
+            \node at (0,-1.8) {\small (b)};
+        \end{scope}
+        \begin{scope}[xshift=6.4cm]
+            \pic at (0,0) {tgt};
+            \foreach \x/\y in {0.6/0.3,-0.5/0.4,0.1/-0.7,-0.4/-0.5}{\fill[red] (\x,\y) circle (2pt);}
+            \node at (0,-1.8) {\small (c)};
+        \end{scope}
+        \begin{scope}[xshift=9.6cm]
+            \pic at (0,0) {tgt};
+            \foreach \x/\y in {0.8/0.6,0.2/0.95,1.0/-0.1,0.45/0.1}{\fill[red] (\x,\y) circle (2pt);}
+            \node at (0,-1.8) {\small (d)};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{(a) akurat dan presisi, (b) presisi tetapi tidak akurat, (c) akurat rata-ratanya tetapi tidak presisi, (d) tidak akurat dan tidak presisi}
+    \label{fig:target}
+\end{figure}
+
+Kondisi (b) paling berbahaya karena hasilnya terlihat meyakinkan (konsisten), padahal ada galat sistematis. Itulah yang sering terjadi akibat efek pembebanan.
+
+\section{Mengapa Selalu Ada Galat}
+
+\subsection{Alat Ukur Bukan Pengamat yang Ideal}
+Alasan paling mendasar: untuk mengukur, alat harus tersambung ke rangkaian, dan sambungan itu mengubah rangkaian. Voltmeter ideal tidak menarik arus (hambatan masukannya tak terhingga), dan amperemeter ideal tidak menambah hambatan (hambatannya nol). Alat nyata tidak ada yang seperti itu.
+
+\subsubsection{Voltmeter: Efek Pembebanan}
+Setiap sumber atau rangkaian yang tegangannya diukur dapat dipandang, dari titik pengukuran, sebagai sebuah sumber tegangan $V_{th}$ dengan hambatan dalam $R_{th}$ (disebut ekivalen Thevenin). Ketika voltmeter dengan hambatan masukan $R_{in}$ disambungkan, terbentuk pembagi tegangan (Gambar \ref{fig:voltmeter}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.9,
+        rbox/.style={draw,fill=white,minimum width=8mm,minimum height=3mm,inner sep=0pt,sloped},
+        term/.style={circle,fill,inner sep=1.5pt}]
+        \node[circle,draw,minimum size=9mm] at (0,0) {$V_{th}$};
+        \draw (0,0.45) -- (0,1.5) -- node[rbox]{} (3,1.5);
+        \draw (0,-0.45) -- (0,-1.5) -- (3,-1.5);
+        \node[above=4pt] at (1.5,1.5) {$R_{th}$};
+        \node[term] (T1) at (3,1.5) {};
+        \node[term] (T2) at (3,-1.5) {};
+        \draw (T1) -- node[rbox]{} (T2);
+        \node[right=6pt] at (3,0) {$R_{in}$};
+        \draw[dashed] (2.4,2.0) rectangle (4.3,-2.0);
+        \node at (3.35,-2.4) {Voltmeter};
+        \draw[->] (4.8,-1.3) -- (4.8,1.3);
+        \node[right] at (4.8,0) {$V_m$};
+    \end{tikzpicture}
+    \caption{Sumber dengan hambatan dalam $R_{th}$ diukur oleh voltmeter yang hambatan masukannya $R_{in}$}
+    \label{fig:voltmeter}
+\end{figure}
+
+Tegangan yang terbaca oleh voltmeter adalah
+\[
+V_m = V_{th} \cdot \frac{R_{in}}{R_{th} + R_{in}}
+\]
+Galat relatifnya:
+\[
+\varepsilon = \frac{V_m - V_{th}}{V_{th}} = \frac{R_{in}}{R_{th} + R_{in}} - 1 = -\frac{R_{th}}{R_{th} + R_{in}} \approx -\frac{R_{th}}{R_{in}}
+\qquad (R_{in} \gg R_{th})
+\]
+Tanda minus menunjukkan hasil ukur selalu \textbf{lebih kecil} dari nilai sebenarnya. Besarnya galat ditentukan oleh perbandingan $R_{th}$ terhadap $R_{in}$.
+
+\textbf{Contoh angka.} Pembagi tegangan dengan dua resistor $1\Mohm$ dari sumber 10 V. Tegangan sebenarnya di titik tengah adalah $5$ V dengan $R_{th} = 1\Mohm \parallel 1\Mohm = 0{,}5\Mohm$. Multimeter digital pada umumnya memiliki $R_{in} = 10\Mohm$. Hasilnya
+\[
+V_m = 5 \cdot \frac{10}{0{,}5 + 10} = 4{,}762 \text{ V}
+\qquad \Rightarrow \qquad
+\varepsilon = -\frac{0{,}5}{10{,}5} = -4{,}76\%
+\]
+Hasil ukur tampak stabil dan meyakinkan, tetapi meleset hampir 5\%. Untuk rangkaian dengan hambatan kecil (misalnya $1\kohm$), galatnya hanya sekitar $0{,}005\%$.
+
+\subsubsection{Amperemeter: Hambatan Sisipan}
+Untuk mengukur arus, amperemeter dipasang \textbf{seri} dengan rangkaian, sehingga hambatan dalamnya $R_A$ ikut menambah hambatan total. Sebelum disisipkan, arus sebenarnya $I = V/R$. Setelah disisipkan:
+\[
+I_m = \frac{V}{R + R_A}
+\qquad \Rightarrow \qquad
+\varepsilon = \frac{I_m - I}{I} = -\frac{R_A}{R + R_A} \approx -\frac{R_A}{R}
+\]
+Amperemeter akan selalu membaca arus \textbf{lebih kecil} dari yang sebenarnya, dan galat terbesar terjadi pada rangkaian yang hambatannya kecil.
+
+\textbf{Contoh angka (hipotetis).} Sumber $5$ V dan $R = 100\ohm$, sehingga $I = 50$ mA. Bila hambatan dalam amperemeter pada rentang itu $R_A = 10\ohm$:
+\[
+I_m = \frac{5}{100 + 10} = 45{,}45 \text{ mA}
+\qquad \Rightarrow \qquad
+\varepsilon = -\frac{10}{110} = -9{,}09\%
+\]
+Hambatan dalam yang sebenarnya bergantung pada alat dan rentang yang dipakai. Nilainya tercantum dalam spesifikasi (sering ditulis sebagai \textit{burden voltage}).
+
+\subsubsection{Osiloskop: Hambatan dan Kapasitansi Masukan}
+Osiloskop biasanya memiliki masukan sekitar $1\Mohm$ yang diparalel dengan kapasitor kecil ($C_{in}$), dan kabel probe menambah kapasitansi tersebut. Kapasitor ini bersama $R_{th}$ membentuk filter lolos-rendah yang meredam sinyal berfrekuensi tinggi. Frekuensi potongnya
+\[
+f_c = \frac{1}{2\pi R_{th} C_{in}}
+\qquad \text{dan} \qquad
+\frac{V_{terbaca}}{V_{sebenarnya}} = \frac{1}{\sqrt{1 + (f/f_c)^2}}
+\]
+Misalkan $R_{th} = 10\kohm$ dan $C_{in} = 100$ pF, maka $f_c \approx 159$ kHz. Untuk sinyal 1 MHz, $f/f_c \approx 6{,}28$ sehingga amplitudo yang tampak hanya sekitar $16\%$ dari nilai sebenarnya. Contoh ini menunjukkan bahwa galat osiloskop bergantung pada frekuensi sinyal, bukan hanya pada tegangannya.
+
+\subsection{Keterbatasan di Dalam Alat Itu Sendiri}
+\begin{enumerate}
+    \item \textbf{Akurasi spesifikasi.} Pabrikan menyatakan batas galat, misalnya $\pm(0{,}5\% \text{ bacaan} + 2 \text{ digit})$. Pada rentang 20 V (resolusi $0{,}01$ V) dengan bacaan $5{,}00$ V, galat maksimumnya $0{,}005 \times 5{,}00 + 2 \times 0{,}01 = 0{,}045$ V. Nilai sebenarnya bisa berada antara $4{,}955$ V dan $5{,}045$ V.
+    \item \textbf{Resolusi dan kuantisasi.} Alat digital mengubah tegangan menjadi bilangan melalui ADC (\textit{analog-to-digital converter}) bit terbatas. ADC $n$ bit pada rentang $V_{ref}$ memiliki langkah $V_{ref}/2^n$, dan galat pembulatan hingga setengah langkah. ADC 10 bit pada Arduino Uno (5 V) memiliki langkah $5/1024 \approx 4{,}9$ mV, sedangkan ADC 12 bit memiliki langkah $5/4096 \approx 1{,}2$ mV. Kebanyakan osiloskop memakai ADC 8 bit sehingga hanya ada 256 tingkat vertikal.
+    \item \textbf{\textit{Offset}, penguatan, dan pergeseran suhu.} Komponen di dalam alat berubah seiring suhu dan usia, sehingga alat perlu dikalibrasi berkala.
+    \item \textbf{Derau bawaan.} Setiap resistor menghasilkan derau termal (derau Johnson) yang tidak bisa dihindari: $v_{rms} = \sqrt{4 k_B T R \,\Delta f}$. Untuk $R = 1\Mohm$, $T = 300$ K, dan lebar pita $\Delta f = 10$ kHz, derau ini sekitar $13\ \mu$V.
+    \item \textbf{Respons frekuensi dan laju cuplik.} Osiloskop memiliki lebar pita (\textit{bandwidth}) terbatas. Pada sistem satu kutub, amplitudo pada frekuensi $f$ menjadi $1/\sqrt{1 + (f/f_{BW})^2}$ kali: pada $f = f_{BW}$ hasilnya hanya $70{,}7\%$, dan pada $f = f_{BW}/5$ galatnya sekitar $1{,}9\%$. Laju cuplik juga harus jauh lebih tinggi dari frekuensi sinyal.
+    \item \textbf{Alat bacaan AC.} Banyak multimeter murah memberi bacaan yang hanya benar untuk gelombang sinus. Untuk gelombang kotak simetris dengan amplitudo $A$, multimeter jenis ini membaca sekitar $1{,}11A$ padahal nilai RMS sebenarnya $A$, yaitu galat sekitar $+11\%$. Multimeter \textit{True RMS} tidak mengalami galat ini.
+\end{enumerate}
+
+\subsection{Faktor Lingkungan dan Pemakai}
+\begin{itemize}
+    \item Gangguan listrik dari jala-jala (50 Hz) yang masuk lewat kabel dan menjadi derau.
+    \item Sambungan breadboard yang longgar, kabel uji yang rusak, dan hambatan kontak.
+    \item Suhu ruangan dan baterai multimeter yang melemah.
+    \item Salah memilih rentang atau mode (DC dan AC), serta salah membaca skala.
+    \item Kabel \textit{ground} osiloskop yang panjang sehingga menambah induktansi dan memunculkan \textit{ringing}.
+\end{itemize}
+
+\subsection{Galat Merambat ke Hasil Perhitungan}
+Hasil ukur sering dipakai untuk menghitung besaran lain, misalnya daya $P = V \cdot I$ atau hambatan $R = V / I$. Pada perkalian dan pembagian, galat relatif \textbf{menumpuk}. Batas terburuknya adalah jumlah galat relatif masing-masing:
+\[
+\left|\frac{\Delta P}{P}\right| \le \left|\frac{\Delta V}{V}\right| + \left|\frac{\Delta I}{I}\right|
+\]
+Contoh: $V = 5{,}00$ V dengan galat $\pm 0{,}9\%$ dan $I = 50{,}0$ mA dengan galat $\pm 1{,}5\%$ menghasilkan $P = 0{,}250$ W dengan galat hingga $\pm 2{,}4\%$. Bila galat masing-masing saling bebas dan acak, gabungan yang lebih realistis adalah $\sqrt{0{,}9^2 + 1{,}5^2} \approx 1{,}7\%$.
+
+\section{Cara Memitigasi Galat}
+
+Galat tidak bisa dihilangkan sepenuhnya, tetapi dapat dikecilkan dan dikendalikan. Berikut cara-caranya, diurutkan dari sebab galat di atas.
+
+\subsection{Mengurangi Efek Pembebanan}
+\begin{enumerate}
+    \item \textbf{Pilih alat dengan hambatan masukan jauh lebih besar.} Dari rumus, galat $\approx R_{th}/R_{in}$. Sebagai aturan praktis, bila $R_{in} \ge 100\,R_{th}$ maka galatnya sekitar $1\%$ atau kurang. Untuk amperemeter, sebaliknya: pilih rentang dengan $R_A \ll R$.
+    \item \textbf{Gunakan \textit{buffer} (pengikut tegangan).} Rangkaian penguat operasional yang dipasang sebelum alat ukur atau ADC memiliki hambatan masukan sangat besar dan tidak menarik arus berarti dari sumber.
+    \item \textbf{Gunakan probe $10\times$ pada osiloskop.} Probe ini menaikkan hambatan masukan menjadi sekitar $10\Mohm$ dan menurunkan kapasitansi masukan, dengan imbalan sinyal teredam $10\times$ yang dikoreksi pada skala osiloskop.
+    \item \textbf{Koreksi hasilnya bila $R_{th}$ dan $R_{in}$ diketahui.} Dari rumus, nilai sebenarnya
+    \[
+    V_{th} = V_m\left(1 + \frac{R_{th}}{R_{in}}\right)
+    \]
+    Pada contoh tadi: $4{,}762 \times (1 + 0{,}5/10) = 5{,}000$ V. Untuk arus berlaku $I = I_m (1 + R_A/R)$.
+    \item \textbf{Gunakan metode nol.} Pada jembatan Wheatstone (dokumen berikutnya), pengukuran dilakukan saat tidak ada arus yang mengalir lewat alat pendeteksi, sehingga pembebanan oleh alat ukur hilang pada saat seimbang.
+\end{enumerate}
+
+\subsection{Memilih dan Memakai Alat dengan Benar}
+\begin{enumerate}
+    \item \textbf{Pilih rentang terkecil yang masih mencukupi.} Suku ``digit'' pada spesifikasi bersifat tetap sehingga makin dominan pada bacaan kecil. Contoh: bacaan $0{,}500$ V pada rentang 2 V (resolusi $0{,}001$ V) memiliki galat maksimum $0{,}005\cdot 0{,}500 + 2\cdot 0{,}001 = 0{,}0045$ V atau $0{,}9\%$. Bacaan $0{,}50$ V yang sama pada rentang 20 V (resolusi $0{,}01$ V) memiliki galat maksimum $0{,}0025 + 0{,}02 = 0{,}0225$ V atau $4{,}5\%$.
+    \item \textbf{Pakai multimeter \textit{True RMS}} untuk sinyal bukan sinus.
+    \item \textbf{Pilih osiloskop dengan lebar pita yang cukup.} Aturan praktisnya, lebar pita sedikitnya sekitar 5 kali frekuensi sinyal, agar galat amplitudo sekitar $2\%$ atau kurang. Laju cuplik juga harus jauh di atas frekuensi sinyal.
+    \item \textbf{Kompensasi probe osiloskop} memakai gelombang kotak acuan (biasanya sekitar 1 kHz) sampai sisi datarnya rata, tanpa membulat atau melonjak.
+    \item \textbf{Pastikan jenis dan rentang sudah benar} sebelum menyentuh rangkaian (DC atau AC, kabel di lubang yang sesuai).
+\end{enumerate}
+
+\subsection{Mengendalikan Galat Sistematis}
+\begin{itemize}
+    \item \textbf{Kalibrasi berkala} terhadap acuan yang lebih teliti, dan periksa titik nol (\textit{zero}) sebelum mengukur.
+    \item \textbf{Bandingkan dengan acuan sederhana}, misalnya sumber tegangan yang nilainya diketahui, atau dua alat ukur berbeda pada besaran yang sama.
+    \item \textbf{Ganti baterai alat} bila indikatornya lemah.
+    \item \textbf{Hitung dan koreksi} efek pembebanan seperti pada bagian sebelumnya.
+\end{itemize}
+
+\subsection{Mengendalikan Galat Acak dan Derau}
+\begin{itemize}
+    \item \textbf{Ulangi pengukuran dan rata-ratakan.} Untuk $N$ pengukuran dengan simpangan baku $\sigma$, galat rata-ratanya mengecil menjadi $\sigma/\sqrt{N}$. Rata-rata 16 pengukuran menghasilkan galat acak 4 kali lebih kecil. Perlu diingat, cara ini \textbf{tidak} memperbaiki galat sistematis. Osiloskop juga memiliki mode \textit{averaging}.
+    \item \textbf{Perpendek kabel}, gunakan kabel berpilin atau berpelindung (\textit{shielded}), dan jauhkan dari sumber gangguan seperti trafo atau kabel listrik 50 Hz.
+    \item \textbf{Gunakan satu titik \textit{ground}} yang sama dan hindari \textit{ground loop}.
+    \item \textbf{Pakai filter lolos-rendah} bila yang dibutuhkan hanya nilai rata-rata.
+    \item \textbf{Pasang \textit{ground} probe osiloskop sependek mungkin} (pegas \textit{ground}, bukan kabel panjang).
+\end{itemize}
+
+\subsection{Melaporkan Hasil dengan Jujur}
+\begin{itemize}
+    \item Tuliskan hasil sebagai nilai $\pm$ ketidakpastian, misalnya $V = 4{,}76 \pm 0{,}05$ V, bukan hanya satu angka.
+    \item Gunakan angka penting sesuai resolusi dan akurasi alat. Menuliskan lebih banyak angka daripada yang bisa dipertanggungjawabkan memberi kesan keliru bahwa hasilnya teliti.
+    \item Hitung perambatan galat bila hasil ukur dipakai untuk menghitung besaran lain.
+\end{itemize}
+
+\section{Mengapa Penting dan Dipakai untuk Apa}
+
+\subsection{Kegunaan Utama}
+\begin{enumerate}
+    \item \textbf{Mengetahui seberapa percaya pada hasil ukur.} Keputusan seperti ``komponen ini lolos toleransi'' atau ``rangkaian ini bekerja'' hanya sah bila galat pengukurannya jauh lebih kecil daripada batas yang diperiksa.
+    \item \textbf{Perancangan sensor dan sistem tertanam (\textit{embedded}).} ADC mikrokontroler memiliki resolusi terbatas dan menuntut hambatan sumber yang kecil (pada ATmega328 di Arduino Uno, sekitar $10\kohm$ atau kurang). Sensor dengan hambatan keluaran besar yang dibaca langsung akan mengalami efek pembebanan.
+    \item \textbf{Kalibrasi dan keterlacakan standar.} Laboratorium dan industri mengkalibrasi alat terhadap standar sehingga hasil ukur di tempat berbeda dapat dibandingkan.
+    \item \textbf{Keselamatan.} Salah memilih jenis atau rentang pengukuran, atau memasang amperemeter paralel dengan sumber, dapat merusak alat dan membahayakan pengguna.
+    \item \textbf{Dasar bagi teknik pengukuran lanjut.} Jembatan Wheatstone, pengukuran empat kawat, dan penguat instrumentasi dibuat khusus untuk mengatasi galat yang dibahas di sini.
+\end{enumerate}
+
+\subsection{Latar Belakang Singkat}
+Alat ukur analog awal (kumparan putar) menarik arus cukup besar dari rangkaian, sehingga efek pembebanan sering besar. Multimeter analog yang baik ditandai ``ohm per volt'', misalnya $20\kohm$/V, yang pada rentang 10 V setara hambatan masukan $200\kohm$. Multimeter digital modern memakai masukan transistor efek medan sehingga hambatan masukan 10 M$\Omega$ menjadi hal biasa. Di tingkat dunia, cara menyatakan ketidakpastian pengukuran dibakukan dalam pedoman internasional GUM (\textit{Guide to the Expression of Uncertainty in Measurement}).
+
+\section{Batasan yang Perlu Diingat}
+\begin{enumerate}
+    \item Koreksi pembebanan hanya bisa dilakukan bila $R_{th}$ dan $R_{in}$ (atau $R_A$) diketahui. Pada rangkaian kompleks, $R_{th}$ sulit diperkirakan.
+    \item Spesifikasi alat adalah \textbf{batas} galat, bukan galat sebenarnya. Galat sebenarnya biasanya lebih kecil, tetapi tidak diketahui.
+    \item Rata-rata hanya mengecilkan galat acak. Galat sistematis harus diatasi lewat kalibrasi dan koreksi.
+    \item Pada sinyal AC, efek pembebanan lebih rumit karena melibatkan kapasitansi dan impedansi, bukan hambatan saja.
+    \item Mitigasi punya biaya: alat yang lebih baik lebih mahal, dan pengulangan serta kalibrasi memakan waktu.
+\end{enumerate}
+
+\section{Percobaan Sederhana}
+
+Tiga percobaan singkat berikut menunjukkan efek pembebanan voltmeter, hambatan sisipan amperemeter, serta pengaruh rentang dan pengulangan pengukuran.
+
+\subsection{Alat dan Hal yang Perlu Diperhatikan}
+\begin{itemize}
+    \item Alat: breadboard, kabel jumper, multimeter digital, sumber tegangan DC 5 V (catu daya atau pin 5V Arduino Uno), dan resistor $\tfrac{1}{4}$ W: $330\ohm$, $470\ohm$, $1\kohm$ (3 buah), $10\kohm$, $100\kohm$ (2 buah), $1\Mohm$ (3 buah), dan $4{,}7\Mohm$ (2 buah). Osiloskop dan probe $10\times$ bersifat opsional.
+    \item Cari spesifikasi multimeter yang dipakai (hambatan masukan, akurasi, resolusi per rentang) dan catat.
+    \item Ukur tegangan sumber $V_s$ dan semua resistor dengan multimeter sebelum dipakai, lalu gunakan nilai terukur dalam perhitungan.
+    \item \textbf{Keselamatan:} amperemeter dipasang \textbf{seri}, tidak boleh langsung dihubungkan ke sumber atau paralel dengan resistor (akan menjadi hubung singkat dan memutus sekering). Setelah selesai, kembalikan kabel dan mode multimeter ke posisi tegangan.
+\end{itemize}
+
+\subsection{Percobaan 1: Efek Pembebanan Voltmeter}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Rangkai pembagi tegangan dari dua resistor yang sama ($1\kohm$ dan $1\kohm$) pada sumber 5 V. Tegangan titik tengah seharusnya $V_s/2 \approx 2{,}5$ V.
+    \item Ukur tegangan titik tengah dengan multimeter pada rentang DC yang sesuai. Catat pada Tabel \ref{tab:hasil1}.
+    \item Ulangi dengan pasangan $100\kohm$, $1\Mohm$, dan $4{,}7\Mohm$.
+    \item Hitung tegangan teori tanpa pembebanan ($V_s/2$) dan prediksi dengan pembebanan memakai $V_m = V_{th} R_{in}/(R_{th} + R_{in})$ dengan $R_{th} = R/2$. Sebagai acuan bila $R_{in} = 10\Mohm$: $2{,}500$ V, $2{,}488$ V, $2{,}381$ V, dan $2{,}024$ V.
+    \item \textbf{Estimasi hambatan masukan multimeter.} Rangkai sumber 5 V, resistor $R_s = 1\Mohm$ seri, lalu multimeter pada rentang DC (multimeter dipasang di ujung resistor ke ground). Ukur $V_m$. Hambatan masukan: $R_{in} = \dfrac{R_s \cdot V_m}{V_s - V_m}$. Untuk $R_{in} = 10\Mohm$, $V_m \approx 4{,}545$ V.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil Percobaan 1 (pembagi tegangan, nilai tengah sebenarnya $\approx 2{,}5$ V)}
+    \label{tab:hasil1}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{$R$ (atas = bawah)} & \textbf{$V_m$ terukur} & \textbf{Galat (\%)} & \textbf{Prediksi $V_m$} & \textbf{Selisih (\%)} \\ \hline
+        $1\kohm$ & \hspace{1.5cm} & \hspace{1.3cm} & \hspace{1.5cm} & \hspace{1.2cm} \\ \hline
+        $100\kohm$ & & & & \\ \hline
+        $1\Mohm$ & & & & \\ \hline
+        $4{,}7\Mohm$ & & & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} bagaimana galat berubah ketika $R$ makin besar? Apakah $R_{in}$ hasil estimasi cocok dengan spesifikasi multimeter? Mengapa hasil pada $4{,}7\Mohm$ terlihat stabil tetapi tetap salah?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\subsection{Percobaan 2: Hambatan Sisipan Amperemeter}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Hitung arus teori $I = V_s/R$ untuk $R = 1\kohm$, $470\ohm$, dan $330\ohm$ (gunakan nilai terukur). Acuan nominal pada 5 V: sekitar $5{,}0$ mA, $10{,}6$ mA, dan $15{,}2$ mA.
+    \item Rangkai sumber 5 V seri dengan resistor $R = 1\kohm$, lalu sisipkan multimeter (mode arus DC, rentang mA yang sesuai) \textbf{seri} dalam rangkaian. Ukur arus dan catat pada Tabel \ref{tab:hasil2}.
+    \item Ulangi untuk $470\ohm$, lalu $330\ohm$.
+    \item Untuk $330\ohm$, ukur pada dua rentang arus yang berbeda (misalnya rentang 20 mA dan 200 mA) dan catat keduanya.
+    \item Perkirakan hambatan dalam amperemeter: $R_A = V_s/I_m - R$.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil Percobaan 2 (hambatan sisipan amperemeter)}
+    \label{tab:hasil2}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        \textbf{$R$} & \textbf{Rentang} & \textbf{$I$ teori} & \textbf{$I_m$ terukur} & \textbf{Galat (\%)} & \textbf{$R_A$ estimasi} \\ \hline
+        $1\kohm$ & \hspace{1.0cm} & \hspace{1.2cm} & \hspace{1.2cm} & \hspace{1.0cm} & \hspace{1.0cm} \\ \hline
+        $470\ohm$ & & & & & \\ \hline
+        $330\ohm$ & & & & & \\ \hline
+        $330\ohm$ & & & & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} apakah arus terukur selalu lebih kecil dari arus teori? Bagaimana galat berubah ketika $R$ makin kecil, dan ketika rentang berbeda dipakai? Mengapa hambatan sisipan menjadi masalah besar untuk rangkaian berdaya besar atau berhambatan sangat kecil?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\subsection{Percobaan 3: Pengaruh Rentang dan Pengulangan}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Rangkai pembagi tegangan dengan $R_{atas} = 10\kohm$ dan $R_{bawah} = 1\kohm$ pada sumber 5 V. Tegangan teori titik tengah $V = 5 \times 1/11 \approx 0{,}455$ V (hambatan kecil sehingga pembebanan dapat diabaikan).
+    \item Ukur tegangan titik tengah \textbf{10 kali} pada rentang kecil (misalnya 2 V, resolusi $0{,}001$ V). Lepas dan sambung probe tiap kali pengukuran. Catat pada Tabel \ref{tab:hasil3}.
+    \item Ulangi 10 kali pada rentang besar (misalnya 20 V, resolusi $0{,}01$ V).
+    \item Hitung rata-rata $\bar{V}$, simpangan baku $\sigma$, dan galat rata-rata terhadap nilai teori untuk tiap rentang. Hitung juga batas galat dari spesifikasi alat (bacaan + digit).
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \caption{Hasil Percobaan 3 (10 pengukuran pada dua rentang)}
+    \label{tab:hasil3}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Pengukuran ke-} & \textbf{Rentang kecil (V)} & \textbf{Rentang besar (V)} \\ \hline
+        1 & \hspace{2.5cm} & \hspace{2.5cm} \\ \hline
+        2 & & \\ \hline
+        3 & & \\ \hline
+        4 & & \\ \hline
+        5 & & \\ \hline
+        6 & & \\ \hline
+        7 & & \\ \hline
+        8 & & \\ \hline
+        9 & & \\ \hline
+        10 & & \\ \hline
+        \textbf{Rata-rata $\bar{V}$} & & \\ \hline
+        \textbf{Simpangan baku $\sigma$} & & \\ \hline
+        \textbf{Galat terhadap teori (\%)} & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} rentang mana yang memberi hasil lebih dekat dengan nilai teori, dan mengapa? Apakah rentang besar memberi hasil yang berulang tetapi tetap meleset (presisi tetapi tidak akurat)? Berapa banyak galat acak yang berkurang jika rata-rata dari 10 pengukuran dipakai dibandingkan satu pengukuran?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\subsection{Percobaan Tambahan (Opsional): Kompensasi Probe Osiloskop}
+Percobaan ini hanya dilakukan bila osiloskop tersedia.
+\begin{enumerate}
+    \item Pasang probe $10\times$ ke masukan osiloskop, atur osiloskop agar sesuai dengan probe ($10\times$), lalu sambungkan ujung probe ke keluaran gelombang kotak acuan (\textit{probe comp}, sekitar 1 kHz) pada panel osiloskop.
+    \item Amati bentuk gelombang. Bila sisi datarnya membulat atau melonjak, putar trimmer kompensasi pada probe sampai sisi datarnya rata dan tegak.
+    \item Pindahkan probe ke sinyal berfrekuensi lebih tinggi (bila tersedia) dan amati penurunan amplitudo mendekati lebar pita osiloskop.
+\end{enumerate}
+
+\textbf{Analisis:} apa yang terjadi pada bentuk gelombang bila probe kurang atau berlebih dikompensasi, dan apa hubungannya dengan kapasitansi masukan?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\section{Penutup}
+Galat pengukuran tidak dapat dihindari karena alat ukur adalah benda nyata: ia ikut menarik arus atau menambah hambatan pada rangkaian, memiliki resolusi, akurasi, dan lebar pita yang terbatas, serta terganggu derau dan lingkungan. Untuk voltmeter, galat pembebanan kira-kira $R_{th}/R_{in}$, dan untuk amperemeter kira-kira $R_A/R$.
+
+Galat dapat dimitigasi dengan memilih alat dan rentang yang tepat, mengoreksi efek pembebanan, mengkalibrasi, mengulang dan merata-ratakan pengukuran, serta mengendalikan derau. Yang terpenting, hasil ukur sebaiknya selalu dilaporkan bersama perkiraan ketidakpastiannya. Salah satu cara cerdas untuk menghindari efek pembebanan sepenuhnya adalah mengukur saat tidak ada arus yang mengalir ke alat pendeteksi. Itulah gagasan di balik jembatan Wheatstone pada dokumen berikutnya.
+
+\end{document}
