@@ -1,0 +1,463 @@
+\documentclass[12pt]{article}
+\input{../common/preamble}
+\graphicspath{{images/}}
+\renewcommand{\judulheader}{Transformasi Wye-Delta}
+
+\title{\textbf{MEMAHAMI TRANSFORMASI Y-$\Delta$ (WYE-DELTA)} \\ {\large Penjelasan untuk Pembaca Umum}}
+\date{November 2026}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+\vspace*{2cm}
+
+{\Large \textbf{MEMAHAMI TRANSFORMASI Y-$\Delta$}}\\[4pt]
+{\Large \textbf{(WYE-DELTA)}}
+
+\vspace{0.5cm}
+\rule{0.6\textwidth}{0.4pt}
+
+\vspace{0.8cm}
+{\large Penjelasan untuk Pembaca Umum}
+
+\vspace{2cm}
+
+{\normalsize
+Fakultas Ilmu Komputer\\
+Universitas Brawijaya
+}
+
+\vfill
+
+{\normalsize November 2026}
+
+\end{titlepage}
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+\thispagestyle{empty}
+
+\newpage 
+
+\setcounter{page}{1}
+\pagestyle{custom}
+
+\section{Pendahuluan}
+
+Dokumen ini menjelaskan \textbf{transformasi Y-$\Delta$} (dibaca \textit{wye-delta}), yaitu sebuah trik dalam rangkaian listrik untuk mengganti sebagian rangkaian dengan bentuk lain yang perilakunya sama dari luar, tetapi lebih mudah dihitung. Penjelasan ditulis untuk pembaca yang belum pernah mempelajarinya, sehingga rumus dikurangi dan diganti dengan alasan, gambar, dan contoh angka.
+
+Dokumen ini menjawab tiga pertanyaan:
+\begin{enumerate}
+    \item Apa itu transformasi Y-$\Delta$ dan bagaimana cara kerjanya?
+    \item Mengapa transformasi ini penting dan dipakai untuk apa?
+    \item Bagaimana membuktikannya lewat percobaan sederhana?
+\end{enumerate}
+
+\subsection{Istilah yang Dipakai}
+Agar tidak bingung, berikut istilah dasar yang akan sering muncul.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{3cm}|p{9cm}|}
+        \hline
+        \textbf{Istilah} & \textbf{Artinya} \\ \hline
+        Resistor & Komponen yang menahan aliran arus listrik. Satuan hambatannya ohm ($\Omega$); $1\kohm = 1000\ohm$. \\ \hline
+        Terminal & Titik tempat rangkaian dihubungkan dengan dunia luar. \\ \hline
+        Seri & Resistor disambung berurutan dalam satu jalur. Hambatannya dijumlahkan: $R_1 + R_2$. \\ \hline
+        Paralel & Resistor disambung bercabang, sehingga arus punya beberapa jalur. Untuk dua resistor: $\dfrac{R_1 \cdot R_2}{R_1 + R_2}$, dan hasilnya selalu lebih kecil dari resistor terkecil. \\ \hline
+        Topologi & Bentuk sambungan suatu rangkaian (siapa tersambung ke siapa), bukan nilai komponennya. \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Apa Itu Transformasi Y-$\Delta$}
+
+\subsection{Dua Bentuk Sambungan Tiga Terminal}
+Bayangkan tiga resistor yang dihubungkan ke tiga terminal, $A$, $B$, dan $C$. Ada dua cara menyambungnya (Gambar \ref{fig:y-delta}):
+\begin{itemize}
+    \item \textbf{Y (bintang)}: ketiga resistor bertemu di satu titik tengah $O$, lalu masing-masing menuju satu terminal.
+    \item \textbf{$\Delta$ (segitiga)}: ketiga resistor membentuk lingkaran tertutup, dan terminal berada di sudut-sudutnya.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.9,
+        rbox/.style={draw,fill=white,minimum width=7mm,minimum height=2.6mm,inner sep=0pt,sloped},
+        term/.style={circle,fill,inner sep=1.5pt}]
+        % ---------- Konfigurasi Y ----------
+        \node[term] (O) at (0,0) {};
+        \node[term,label=above left:$A$] (A) at (-1.8,1.3) {};
+        \node[term,label=above right:$B$] (B) at (1.8,1.3) {};
+        \node[term,label=below:$C$] (C) at (0,-1.9) {};
+        \node[right=2pt] at (O) {$O$};
+        \draw (O) -- node[rbox]{} (A);
+        \draw (O) -- node[rbox]{} (B);
+        \draw (O) -- node[rbox]{} (C);
+        \node at (-1.4,0.4) {$R_A$};
+        \node at (1.4,0.4) {$R_B$};
+        \node[left=3pt] at (0,-0.95) {$R_C$};
+        \node at (0,-3.2) {(a) Bentuk Y};
+        % ---------- Konfigurasi Delta ----------
+        \begin{scope}[xshift=6.5cm]
+            \node[term,label=above left:$A$] (A2) at (-1.8,1.3) {};
+            \node[term,label=above right:$B$] (B2) at (1.8,1.3) {};
+            \node[term,label=below:$C$] (C2) at (0,-1.9) {};
+            \draw (A2) -- node[rbox]{} (B2);
+            \draw (B2) -- node[rbox]{} (C2);
+            \draw (C2) -- node[rbox]{} (A2);
+            \node[above=3pt] at (0,1.3) {$R_{AB}$};
+            \node[right=4pt] at (0.9,-0.3) {$R_{BC}$};
+            \node[left=4pt] at (-0.9,-0.3) {$R_{CA}$};
+            \node at (0,-3.2) {(b) Bentuk $\Delta$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Bentuk Y dan bentuk $\Delta$ dengan terminal $A$, $B$, dan $C$}
+    \label{fig:y-delta}
+\end{figure}
+
+Pada bentuk Y, resistor di terminal $A$ kita namai $R_A$, di terminal $B$ namanya $R_B$, dan seterusnya. Pada bentuk $\Delta$, resistor di antara $A$ dan $B$ kita namai $R_{AB}$, dan seterusnya.
+
+\subsection{Gagasan Utama: Kotak Hitam}
+Bayangkan kedua bentuk itu disembunyikan di dalam kotak hitam yang hanya memperlihatkan tiga terminal. Dari luar, yang bisa dilakukan hanyalah mengukur hambatan antara dua terminal, yaitu antara $A$ dan $B$, $B$ dan $C$, serta $C$ dan $A$.
+
+Jika isi dua kotak memberikan \textbf{ketiga hasil ukur yang sama}, maka dari luar kedua kotak itu tidak dapat dibedakan. Rangkaian lain yang tersambung ke kotak tidak akan ``merasakan'' perbedaannya. Itulah yang dimaksud \textbf{ekivalen}.
+
+Transformasi Y-$\Delta$ adalah cara menghitung nilai resistor pada satu bentuk supaya ia ekivalen dengan bentuk lainnya. Hal yang dijaga sama adalah \textbf{hambatan antar terminal}, bukan nilai tiap resistornya. Karena itu resistor di dalam Y dan di dalam $\Delta$ boleh bernilai berbeda.
+
+\subsection{Rumus Transformasi}
+Misalkan $S = R_{AB} + R_{BC} + R_{CA}$, yaitu jumlah ketiga resistor $\Delta$.
+
+\textbf{Dari $\Delta$ ke Y:}
+\[
+R_A = \frac{R_{AB}\cdot R_{CA}}{S}, \qquad
+R_B = \frac{R_{AB}\cdot R_{BC}}{S}, \qquad
+R_C = \frac{R_{BC}\cdot R_{CA}}{S}
+\]
+Pola pengingatnya: resistor Y di suatu terminal sama dengan hasil kali dua resistor $\Delta$ yang menempel di terminal itu, dibagi jumlah ketiganya.
+
+\textbf{Dari Y ke $\Delta$:} misalkan $P = R_AR_B + R_BR_C + R_CR_A$, maka
+\[
+R_{AB} = \frac{P}{R_C}, \qquad
+R_{BC} = \frac{P}{R_A}, \qquad
+R_{CA} = \frac{P}{R_B}
+\]
+Pola pengingatnya: resistor $\Delta$ di antara dua terminal sama dengan $P$ dibagi resistor Y yang \textit{tidak} menempel pada kedua terminal itu.
+
+\textbf{Kasus khusus:} bila ketiga resistor sama besar, maka
+\[
+R_\Delta = 3\,R_Y
+\]
+
+\section{Mengapa Rumusnya Seperti Itu}
+
+Pertanyaan yang wajar muncul: kalau Y dan $\Delta$ ekivalen, mengapa nilai resistornya tidak sama saja? Dan mengapa ada pembagian dengan $S$?
+
+\subsection{Contoh Angka}
+Ambil $\Delta$ dengan tiga resistor yang sama, masing-masing $3\kohm$, lalu ukur hambatan antara $A$ dan $B$ (terminal $C$ dibiarkan menggantung).
+
+\begin{itemize}
+    \item \textbf{Pada $\Delta$}, arus punya dua jalur: langsung lewat $R_{AB} = 3\kohm$, atau memutar lewat $R_{BC} + R_{CA} = 6\kohm$. Dua jalur ini paralel, sehingga hasilnya $\dfrac{3 \cdot 6}{3 + 6} = 2\kohm$. Hambatannya turun karena ada jalur alternatif.
+    \item \textbf{Pada Y}, arus hanya punya satu jalur, yaitu lewat $R_A$ lalu $R_B$. Resistor $R_C$ tidak dilewati arus. Hasilnya $R_A + R_B$.
+\end{itemize}
+
+Agar Y juga terukur $2\kohm$, haruslah $R_A + R_B = 2\kohm$, sehingga tiap resistor Y bernilai $1\kohm$. Jadi resistor Y harus \textbf{lebih kecil} daripada resistor $\Delta$. Bila kita memakai nilai yang sama ($3\kohm$), Y akan terukur $6\kohm$ dan keduanya tidak ekivalen.
+
+\subsection{Asal Pembagian oleh $S$}
+Resistor di $\Delta$ ``dibantu'' oleh jalur alternatif, sedangkan resistor di Y tidak. Itu sebabnya nilai di Y harus diperkecil. Pembagian oleh $S$ adalah cara rumus melakukan pengecilan itu. Secara asal, $S$ muncul dari penyebut rumus paralel (hasil kali dibagi jumlah), dan jumlah di situ mencakup ketiga resistor $\Delta$. Karena $S$ selalu lebih besar daripada tiap resistor $\Delta$, hasil $R_A$, $R_B$, dan $R_C$ otomatis lebih kecil dari resistor $\Delta$ mana pun.
+
+Pengecekan pada contoh tadi: $R_A = \dfrac{3 \cdot 3}{3 + 3 + 3} = 1\kohm$, sama dengan hasil perhitungan langsung. Bukti aljabar yang lengkap ada di Bagian 4.
+
+\subsection{Contoh Hitungan Lengkap}
+Misalkan $\Delta$ dengan $R_{AB} = 1\kohm$, $R_{BC} = 2{,}2\kohm$, dan $R_{CA} = 3{,}3\kohm$. Maka $S = 1 + 2{,}2 + 3{,}3 = 6{,}5\kohm$ dan:
+\begin{align*}
+    R_A &= \frac{1 \cdot 3{,}3}{6{,}5} \approx 0{,}508\kohm = 507{,}7\ohm\\
+    R_B &= \frac{1 \cdot 2{,}2}{6{,}5} \approx 0{,}338\kohm = 338{,}5\ohm\\
+    R_C &= \frac{2{,}2 \cdot 3{,}3}{6{,}5} \approx 1{,}117\kohm = 1116{,}9\ohm
+\end{align*}
+Sebagai pengecekan, hambatan $A$--$B$ pada Y adalah $R_A + R_B = 846{,}2\ohm$. Pada $\Delta$, hasilnya $1 \parallel (2{,}2 + 3{,}3) = \dfrac{1 \cdot 5{,}5}{6{,}5} \approx 0{,}846\kohm$. Keduanya sama.
+
+\section{Penurunan Matematis Rumus Transformasi}
+
+Bagian ini membuktikan bahwa rumus transformasi pada Bagian 2.3 benar. Ada dua cara. Cara pertama menyamakan hambatan antar terminal (mudah dibayangkan). Cara kedua memakai analisis simpul dan membuktikan kesetaraan untuk \textbf{semua kondisi}, tidak hanya saat satu terminal menggantung.
+
+\subsection{Cara 1: Menyamakan Hambatan Antar Terminal}
+
+\textbf{Langkah 1: hambatan antar terminal pada kedua bentuk.} Ukur antara dua terminal dengan terminal ketiga menggantung.
+
+Pada bentuk Y, arus hanya punya satu jalur, dan resistor di terminal yang menggantung tidak dilewati arus:
+\begin{align*}
+    R_{A\text{--}B}^{(Y)} &= R_A + R_B\\
+    R_{B\text{--}C}^{(Y)} &= R_B + R_C\\
+    R_{C\text{--}A}^{(Y)} &= R_C + R_A
+\end{align*}
+Pada bentuk $\Delta$, resistor di antara kedua terminal paralel dengan jalur memutar lewat dua resistor lainnya (yang seri). Dengan $S = R_{AB} + R_{BC} + R_{CA}$ dan rumus paralel ``hasil kali dibagi jumlah'':
+\begin{align*}
+    R_{A\text{--}B}^{(\Delta)} &= R_{AB} \parallel (R_{BC} + R_{CA}) = \frac{R_{AB}(R_{BC} + R_{CA})}{S}\\
+    R_{B\text{--}C}^{(\Delta)} &= R_{BC} \parallel (R_{AB} + R_{CA}) = \frac{R_{BC}(R_{AB} + R_{CA})}{S}\\
+    R_{C\text{--}A}^{(\Delta)} &= R_{CA} \parallel (R_{AB} + R_{BC}) = \frac{R_{CA}(R_{AB} + R_{BC})}{S}
+\end{align*}
+
+\textbf{Langkah 2: samakan.} Agar ekivalen, hambatan terminal kedua bentuk harus sama:
+\begin{align}
+    R_A + R_B &= \frac{R_{AB}(R_{BC} + R_{CA})}{S} \label{eq:t1}\\
+    R_B + R_C &= \frac{R_{BC}(R_{AB} + R_{CA})}{S} \label{eq:t2}\\
+    R_C + R_A &= \frac{R_{CA}(R_{AB} + R_{BC})}{S} \label{eq:t3}
+\end{align}
+
+\textbf{Langkah 3: $\Delta \rightarrow$ Y.} Ada tiga persamaan dengan tiga yang tidak diketahui ($R_A$, $R_B$, $R_C$). Jumlahkan ketiganya. Di ruas kiri, tiap resistor Y muncul dua kali. Di ruas kanan, tiap hasil kali ($R_{AB}R_{BC}$, $R_{BC}R_{CA}$, $R_{CA}R_{AB}$) juga muncul dua kali. Misalkan $Q = R_{AB}R_{BC} + R_{BC}R_{CA} + R_{CA}R_{AB}$, maka
+\[
+2(R_A + R_B + R_C) = \frac{2Q}{S}
+\qquad \Longrightarrow \qquad
+R_A + R_B + R_C = \frac{Q}{S}
+\]
+Kurangkan Persamaan (\ref{eq:t2}) dari hasil ini, sehingga hanya $R_A$ yang tersisa:
+\begin{align*}
+R_A &= \frac{Q}{S} - \frac{R_{BC}(R_{AB} + R_{CA})}{S}\\
+&= \frac{R_{AB}R_{BC} + R_{BC}R_{CA} + R_{CA}R_{AB} - R_{BC}R_{AB} - R_{BC}R_{CA}}{S}\\
+&= \frac{R_{AB}\,R_{CA}}{S}
+\end{align*}
+Dengan cara yang sama, kurangkan Persamaan (\ref{eq:t3}) untuk mendapatkan $R_B$, dan Persamaan (\ref{eq:t1}) untuk mendapatkan $R_C$:
+\begin{align*}
+R_B &= \frac{Q}{S} - \frac{R_{CA}(R_{AB} + R_{BC})}{S} = \frac{R_{AB}\,R_{BC}}{S}\\
+R_C &= \frac{Q}{S} - \frac{R_{AB}(R_{BC} + R_{CA})}{S} = \frac{R_{BC}\,R_{CA}}{S}
+\end{align*}
+Terbukti rumus $\Delta \rightarrow$ Y.
+
+\textbf{Langkah 4: Y $\rightarrow \Delta$.} Hitung $P = R_AR_B + R_BR_C + R_CR_A$ dengan memasukkan hasil di atas:
+\begin{align*}
+    R_AR_B &= \frac{R_{AB}R_{CA}\cdot R_{AB}R_{BC}}{S^2} = \frac{R_{AB}^2\,R_{BC}R_{CA}}{S^2}\\
+    R_BR_C &= \frac{R_{AB}R_{BC}\cdot R_{BC}R_{CA}}{S^2} = \frac{R_{AB}\,R_{BC}^2\,R_{CA}}{S^2}\\
+    R_CR_A &= \frac{R_{BC}R_{CA}\cdot R_{AB}R_{CA}}{S^2} = \frac{R_{AB}R_{BC}\,R_{CA}^2}{S^2}
+\end{align*}
+Ketiganya memuat faktor bersama $R_{AB}R_{BC}R_{CA}$, sehingga
+\[
+P = \frac{R_{AB}R_{BC}R_{CA}\,(R_{AB} + R_{BC} + R_{CA})}{S^2}
+= \frac{R_{AB}R_{BC}R_{CA}}{S}
+\]
+Karena $R_C = \dfrac{R_{BC}R_{CA}}{S}$, maka
+\[
+\frac{P}{R_C} = \frac{R_{AB}R_{BC}R_{CA}}{S} \cdot \frac{S}{R_{BC}R_{CA}} = R_{AB}
+\]
+Dengan cara yang sama $P/R_A = R_{BC}$ dan $P/R_B = R_{CA}$. Terbukti rumus Y $\rightarrow \Delta$.
+
+\subsection{Cara 2: Analisis Simpul (Bukti untuk Semua Kondisi)}
+Cara 1 menjamin hambatan antar terminal sama. Cara 2 menunjukkan bahwa hubungan antara arus dan tegangan di terminal \textbf{identik}, apa pun rangkaian yang disambung di luar. Untuk memudahkan, pakai konduktansi $G = 1/R$. Misalkan tegangan terminal adalah $V_A$, $V_B$, $V_C$, dan $I_A$ adalah arus yang masuk lewat terminal $A$. Misalkan pula $G_\Sigma = G_A + G_B + G_C$.
+
+\textbf{Bentuk $\Delta$.} Arus yang masuk lewat $A$ terbagi ke $R_{AB}$ dan $R_{CA}$:
+\[
+I_A = G_{AB}(V_A - V_B) + G_{CA}(V_A - V_C)
+\]
+\textbf{Bentuk Y.} Hukum arus Kirchhoff di titik tengah $O$ (jumlah arus masuk sama dengan nol) menghasilkan
+\begin{align*}
+G_A(V_A - V_O) + G_B(V_B - V_O) + G_C(V_C - V_O) &= 0\\
+V_O &= \frac{G_AV_A + G_BV_B + G_CV_C}{G_\Sigma}
+\end{align*}
+Arus yang masuk lewat $A$ hanya melewati $R_A$:
+\begin{align*}
+I_A &= G_A(V_A - V_O)
+= \frac{G_A\big[(G_A + G_B + G_C)V_A - G_AV_A - G_BV_B - G_CV_C\big]}{G_\Sigma}\\
+&= \frac{G_AG_B}{G_\Sigma}\,(V_A - V_B) + \frac{G_AG_C}{G_\Sigma}\,(V_A - V_C)
+\end{align*}
+Untuk ekivalen, hubungan $I_A$ pada kedua bentuk harus sama untuk \textbf{semua} nilai $V_A$, $V_B$, $V_C$. Maka koefisien yang bersesuaian harus sama:
+\[
+G_{AB} = \frac{G_AG_B}{G_\Sigma}, \qquad
+G_{CA} = \frac{G_AG_C}{G_\Sigma}
+\]
+Persamaan untuk $I_B$ dan $I_C$ memberi hasil yang konsisten, dan menambahkan $G_{BC} = \dfrac{G_BG_C}{G_\Sigma}$. Jadi, bila nilai $\Delta$ memenuhi tiga persamaan ini, kedua bentuk tidak dapat dibedakan dari terminalnya, dalam kondisi apa pun.
+
+Ubah ke hambatan:
+\begin{align*}
+R_{AB} &= \frac{1}{G_{AB}} = \frac{G_\Sigma}{G_AG_B}
+= \left(\frac{1}{R_A} + \frac{1}{R_B} + \frac{1}{R_C}\right) R_AR_B\\
+&= R_B + R_A + \frac{R_AR_B}{R_C}
+= \frac{R_AR_B + R_BR_C + R_CR_A}{R_C}
+\end{align*}
+yang sama dengan hasil Cara 1, yaitu $R_{AB} = P/R_C$. Hal yang sama berlaku untuk $R_{BC}$ dan $R_{CA}$.
+
+\subsection{Yang Dibuktikan}
+\begin{itemize}
+    \item Rumus $\Delta \rightarrow$ Y dan Y $\rightarrow \Delta$ benar secara aljabar.
+    \item Karena $S > 0$, selalu ada nilai resistor yang positif dan tunggal pada bentuk lainnya, sehingga transformasi ini selalu dapat dilakukan.
+    \item Pada Cara 2, titik $O$ hanya muncul sebagai perantara hitungan dan akhirnya hilang dari hasil. Inilah alasan matematis bahwa titik $O$ tidak memiliki padanan pada $\Delta$.
+\end{itemize}
+
+\section{Mengapa Penting dan Dipakai untuk Apa}
+
+\subsection{Kegunaan Utama}
+\begin{enumerate}
+    \item \textbf{Menyelesaikan rangkaian yang buntu.} Ada rangkaian yang tidak bisa disederhanakan dengan seri dan paralel biasa, misalnya jembatan Wheatstone yang tidak seimbang (dasarnya dibahas pada dokumen sebelumnya tentang jembatan Wheatstone, dan dipraktikkan pada Percobaan 2). Dengan mengganti satu $\Delta$ menjadi Y (atau sebaliknya), bentuk rangkaiannya berubah sehingga muncul pasangan seri atau paralel yang bisa digabung.
+    \item \textbf{Sistem listrik tiga fasa.} Listrik industri dan jaringan PLN memakai tiga fasa, dan beban atau sumbernya bisa tersambung Y atau $\Delta$. Beban $\Delta$ seimbang setara dengan beban Y yang nilainya sepertiga, sehingga analisis cukup dilakukan pada satu fasa saja.
+    \item \textbf{Starter bintang-segitiga pada motor listrik.} Motor tiga fasa yang langsung dihubungkan ke jala-jala menarik arus awal yang sangat besar. Dengan menyambung belitan motor dalam bentuk Y saat start, arus dan torsi awal turun menjadi sekitar sepertiga. Setelah motor mendekati kecepatan kerjanya, sambungan dipindah ke $\Delta$.
+    \item \textbf{Dasar analisis jaringan listrik.} Gagasannya diperluas menjadi transformasi \textit{star-mesh} untuk jumlah terminal sembarang, yang berguna dalam analisis jaringan listrik berskala besar.
+\end{enumerate}
+
+\subsection{Mengapa Ditemukan}
+Transformasi ini umumnya dikaitkan dengan Arthur E. Kennelly, insinyur listrik yang menerbitkannya pada tahun 1899. Saat itu jaringan listrik dan telepon bertambah rumit dan berbentuk jala. Para insinyur hanya punya dua alat: reduksi seri-paralel (cepat tetapi hanya untuk rangkaian tertentu) dan hukum Kirchhoff (selalu berlaku, tetapi menghasilkan banyak persamaan yang panjang dihitung tanpa komputer). Transformasi Y-$\Delta$ mengisi celah di antaranya: cukup ganti satu bagian penghalang, dan sisanya bisa diselesaikan dengan cara biasa.
+
+\section{Batasan yang Perlu Diingat}
+Kesetaraan Y dan $\Delta$ hanya berlaku \textbf{dari sisi terminal}. Titik tengah $O$ pada Y tidak punya padanan di $\Delta$, sehingga tegangan di titik itu tidak bisa dibaca dari rangkaian aslinya. Kalau yang dibutuhkan adalah besaran di dalam bagian yang diganti, kita harus kembali ke rangkaian asli dengan memakai nilai di terminal yang sudah didapat. Selain itu, transformasi ini berlaku untuk rangkaian linear (resistor, atau impedansi pada arus bolak-balik).
+
+\section{Percobaan Sederhana}
+
+Dua percobaan singkat berikut membuktikan bahwa bentuk Y dan $\Delta$ benar-benar ekivalen, lalu memakainya untuk menyelesaikan jembatan Wheatstone.
+
+\subsection{Alat dan Hal yang Perlu Diperhatikan}
+\begin{itemize}
+    \item Alat: breadboard, kabel jumper, multimeter digital, sumber tegangan DC 5 V (catu daya atau pin 5V Arduino Uno), dan resistor $\tfrac{1}{4}$ W bernilai $330\ohm$, $510\ohm$, $1\kohm$, $1{,}1\kohm$, $2{,}2\kohm$, dan $3{,}3\kohm$.
+    \item Ukur setiap resistor lebih dulu dan pakai nilai terukur dalam perhitungan, sebab toleransi resistor umumnya 5\%.
+    \item Mengukur hambatan hanya boleh dilakukan saat rangkaian \textbf{tidak diberi daya}.
+    \item Saat mengukur hambatan antara dua terminal, terminal ketiga \textbf{dibiarkan menggantung}.
+\end{itemize}
+
+\subsection{Percobaan 1: Membuktikan Y dan $\Delta$ Ekivalen}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Siapkan resistor $\Delta$: $R_{AB} = 1\kohm$, $R_{BC} = 2{,}2\kohm$, $R_{CA} = 3{,}3\kohm$, serta resistor Y yang nilainya mendekati hasil hitungan di Bagian 3.3: $R_A = 510\ohm$, $R_B = 330\ohm$, $R_C = 1{,}1\kohm$. Ukur semuanya dan catat pada Tabel \ref{tab:resistor1}.
+    \item Rangkai bentuk $\Delta$ seperti Gambar \ref{fig:y-delta}(b). Ukur hambatan $A$--$B$, $B$--$C$, dan $C$--$A$ (terminal ketiga menggantung). Catat pada Tabel \ref{tab:hasil1}.
+    \item Bongkar, lalu rangkai bentuk Y seperti Gambar \ref{fig:y-delta}(a). Ukur ketiga pasangan terminal dengan cara yang sama.
+    \item Hitung nilai teori dari resistor terukur, lalu bandingkan dengan hasil ukur. Nilai acuan nominal: sekitar $846\ohm$ ($A$--$B$), $1455\ohm$ ($B$--$C$), dan $1625\ohm$ ($C$--$A$).
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \caption{Nilai resistor Percobaan 1}
+    \label{tab:resistor1}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Resistor} & \textbf{Bentuk} & \textbf{Nominal} & \textbf{Terukur} \\ \hline
+        $R_{AB}$ & $\Delta$ & $1\kohm$ & \hspace{2cm} \\ \hline
+        $R_{BC}$ & $\Delta$ & $2{,}2\kohm$ & \\ \hline
+        $R_{CA}$ & $\Delta$ & $3{,}3\kohm$ & \\ \hline
+        $R_A$ & Y & $510\ohm$ & \\ \hline
+        $R_B$ & Y & $330\ohm$ & \\ \hline
+        $R_C$ & Y & $1{,}1\kohm$ & \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil pengukuran hambatan antar terminal Percobaan 1}
+    \label{tab:hasil1}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Pasangan} & \textbf{$\Delta$ terukur} & \textbf{Y terukur} & \textbf{Teori} & \textbf{Selisih (\%)} \\ \hline
+        $A$--$B$ & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.5cm} \\ \hline
+        $B$--$C$ & & & & \\ \hline
+        $C$--$A$ & & & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} apakah hambatan antar terminal pada $\Delta$ dan Y sama? Apa yang menyebabkan selisih yang muncul (toleransi resistor, pemakaian nilai resistor terdekat, kontak breadboard, ketelitian multimeter)?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\subsection{Percobaan 2: Menyelesaikan Jembatan Wheatstone}
+Pada dokumen sebelumnya, jembatan Wheatstone dihitung dalam kondisi seimbang atau dengan mengabaikan hambatan alat pendeteksi di tengah. Pada jembatan Gambar \ref{fig:jembatan}, resistor $R_g$ mewakili hambatan alat pendeteksi di antara $M$ dan $N$, sehingga rangkaian tidak bisa dihitung dengan seri-paralel biasa. Segitiga $P$--$M$--$N$ (berarsir) akan diganti dengan Y seperti Gambar \ref{fig:jembatan-y}, sehingga rangkaian menjadi dapat dihitung.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.9,
+        rbox/.style={draw,fill=white,minimum width=7mm,minimum height=2.6mm,inner sep=0pt,sloped},
+        term/.style={circle,fill,inner sep=1.5pt}]
+        \fill[gray!20] (0,2) -- (-2,0) -- (2,0) -- cycle;
+        \node[term,label=above right:$P$] (P) at (0,2) {};
+        \node[term,label=left:$M$] (M) at (-2,0) {};
+        \node[term,label=right:$N$] (N) at (2,0) {};
+        \node[term,label=below right:$Q$] (Q) at (0,-2) {};
+        \draw (P) -- node[rbox]{} (M);
+        \draw (P) -- node[rbox]{} (N);
+        \draw (M) -- node[rbox]{} (Q);
+        \draw (N) -- node[rbox]{} (Q);
+        \draw (M) -- node[rbox]{} (N);
+        \node[above left] at (-1,1) {$R_a$};
+        \node[above right] at (1,1) {$R_c$};
+        \node[below left] at (-1,-1) {$R_b$};
+        \node[below right] at (1,-1) {$R_d$};
+        \node[below=3pt] at (0,0) {$R_g$};
+        % sumber tegangan
+        \draw (P) -- (0,2.7) -- (-4,2.7) -- (-4,0.5);
+        \draw (-4,-0.5) -- (-4,-2.7) -- (0,-2.7) -- (Q);
+        \node[circle,draw,minimum size=8mm] at (-4,0) {$V_s$};
+        \node[above right] at (-4,0.45) {$+$};
+    \end{tikzpicture}
+    \caption{Jembatan Wheatstone tidak seimbang (segitiga $P$--$M$--$N$ berarsir)}
+    \label{fig:jembatan}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.9,
+        rbox/.style={draw,fill=white,minimum width=7mm,minimum height=2.6mm,inner sep=0pt,sloped},
+        term/.style={circle,fill,inner sep=1.5pt}]
+        \node[term,label=above right:$P$] (P) at (0,2) {};
+        \node[term,label=left:$M$] (M) at (-2,0) {};
+        \node[term,label=right:$N$] (N) at (2,0) {};
+        \node[term,label=below right:$Q$] (Q) at (0,-2) {};
+        \node[term,label=below:$O$] (O) at (0,0.7) {};
+        \draw (P) -- node[rbox]{} (O);
+        \draw (O) -- node[rbox]{} (M);
+        \draw (O) -- node[rbox]{} (N);
+        \draw (M) -- node[rbox]{} (Q);
+        \draw (N) -- node[rbox]{} (Q);
+        \node[right=3pt] at (0,1.35) {$R_P$};
+        \node[above left] at (-1,0.35) {$R_M$};
+        \node[above right] at (1,0.35) {$R_N$};
+        \node[below left] at (-1,-1) {$R_b$};
+        \node[below right] at (1,-1) {$R_d$};
+        \draw (P) -- (0,2.7) -- (-4,2.7) -- (-4,0.5);
+        \draw (-4,-0.5) -- (-4,-2.7) -- (0,-2.7) -- (Q);
+        \node[circle,draw,minimum size=8mm] at (-4,0) {$V_s$};
+        \node[above right] at (-4,0.45) {$+$};
+    \end{tikzpicture}
+    \caption{Jembatan setelah $\Delta$ diganti Y (titik $O$ adalah titik baru di dalam)}
+    \label{fig:jembatan-y}
+\end{figure}
+
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Siapkan resistor: $R_a = 1\kohm$, $R_c = 3{,}3\kohm$, $R_g = 2{,}2\kohm$, $R_b = 2{,}2\kohm$, $R_d = 1\kohm$. Resistor untuk pengganti Y adalah $R_P = 510\ohm$, $R_M = 330\ohm$, $R_N = 1{,}1\kohm$ (nilai yang sama dengan Percobaan 1, dengan $P$, $M$, $N$ berperan sebagai $A$, $B$, $C$). Ukur dan catat semuanya.
+    \item Rangkai jembatan seperti Gambar \ref{fig:jembatan}. Sambungkan sumber 5 V, lalu ukur tegangan $V_M$ dan $V_N$ terhadap titik $Q$ serta arus total $I$ (amperemeter dipasang seri pada kabel sumber). Hitung arus lewat $R_g$ dengan $I_g = (V_M - V_N)/R_g$. Catat pada Tabel \ref{tab:hasil2}.
+    \item Matikan sumber. Ganti $R_a$, $R_c$, $R_g$ dengan $R_P$, $R_M$, $R_N$ seperti Gambar \ref{fig:jembatan-y}.
+    \item Nyalakan sumber, lalu ukur lagi $V_M$, $V_N$, $I$, dan tegangan titik baru $V_O$.
+    \item Hitung teori dari rangkaian Y: $R_{total} = R_P + \big[(R_M + R_b) \parallel (R_N + R_d)\big]$, lalu $I = V_s / R_{total}$. Nilai acuan nominal: $R_{total} \approx 1662\ohm$, $I \approx 3{,}01$ mA, $V_M \approx 3{,}01$ V, $V_N \approx 1{,}64$ V, $I_g \approx 0{,}622$ mA, $V_O \approx 3{,}47$ V.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil pengukuran jembatan asli dan jembatan Y}
+    \label{tab:hasil2}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Besaran} & \textbf{Jembatan asli} & \textbf{Jembatan Y} & \textbf{Teori} \\ \hline
+        $V_s$ (V) & \hspace{2cm} & \hspace{2cm} & \hspace{2cm} \\ \hline
+        $I$ (mA) & & & \\ \hline
+        $V_M$ (V) & & & \\ \hline
+        $V_N$ (V) & & & \\ \hline
+        $I_g$ (mA) & & -- & \\ \hline
+        $V_O$ (V) & -- & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} apakah $I$, $V_M$, dan $V_N$ sama pada kedua rangkaian? Mengapa $V_O$ hanya ada pada rangkaian Y, dan apa artinya bagi batasan transformasi?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\section{Penutup}
+Transformasi Y-$\Delta$ pada dasarnya adalah cara mengganti bentuk sebagian rangkaian tanpa mengubah perilakunya dari luar. Yang dijaga sama adalah hambatan antar terminal, dan yang dicari adalah nilai resistor yang cocok di bentuk baru. Dengan begitu rangkaian yang tadinya sulit dihitung bisa diubah menjadi bentuk yang dapat diselesaikan dengan seri dan paralel biasa.
+
+Teknik ini berguna dalam analisis rangkaian, sistem listrik tiga fasa, dan pengaturan start motor listrik. Percobaan menunjukkan bahwa nilai di terminal sama pada kedua bentuk, sedangkan titik di dalam bagian yang diganti (seperti $O$) hanya ada pada salah satunya.
+
+\end{document}
