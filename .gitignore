@@ -1,0 +1,22 @@
+# File bantu hasil compile LaTeX
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.lof
+*.lot
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# File sampah sistem operasi dan editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
