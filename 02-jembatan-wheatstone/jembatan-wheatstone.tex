@@ -1,0 +1,310 @@
+\documentclass[12pt]{article}
+\input{../common/preamble}
+\graphicspath{{images/}}
+\renewcommand{\judulheader}{Jembatan Wheatstone}
+
+\title{\textbf{MEMAHAMI JEMBATAN WHEATSTONE} \\ {\large Penjelasan untuk Pembaca Umum}}
+\date{November 2026}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+\vspace*{2cm}
+
+{\Large \textbf{MEMAHAMI JEMBATAN WHEATSTONE}}\\[4pt]
+{\Large \textbf{(WHEATSTONE BRIDGE)}}
+
+\vspace{0.5cm}
+\rule{0.6\textwidth}{0.4pt}
+
+\vspace{0.8cm}
+{\large Penjelasan untuk Pembaca Umum}
+
+\vspace{2cm}
+
+{\normalsize
+Fakultas Ilmu Komputer\\
+Universitas Brawijaya
+}
+
+\vfill
+
+{\normalsize November 2026}
+
+\end{titlepage}
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+\thispagestyle{empty}
+
+\newpage 
+
+\setcounter{page}{1}
+\pagestyle{custom}
+
+\section{Pendahuluan}
+
+Dokumen ini menjelaskan \textbf{jembatan Wheatstone}, yaitu rangkaian dari empat resistor yang dipakai untuk mengukur hambatan secara teliti dan untuk mendeteksi perubahan hambatan yang sangat kecil. Penjelasan ditulis untuk pembaca yang belum pernah mempelajarinya, sehingga rumus dikurangi dan diganti dengan alasan, gambar, dan contoh angka.
+
+Dokumen ini menjawab tiga pertanyaan:
+\begin{enumerate}
+    \item Apa itu jembatan Wheatstone dan bagaimana cara kerjanya?
+    \item Mengapa jembatan ini penting dan dipakai untuk apa?
+    \item Bagaimana membuktikannya lewat percobaan sederhana?
+\end{enumerate}
+
+Dokumen ini adalah bagian pertama dari dua dokumen. Bagian kedua membahas \textit{transformasi Y-$\Delta$}, yaitu teknik yang diperlukan untuk menghitung jembatan Wheatstone dalam kondisi tidak seimbang secara lengkap.
+
+\subsection{Istilah yang Dipakai}
+Agar tidak bingung, berikut istilah dasar yang akan sering muncul.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{3cm}|p{9cm}|}
+        \hline
+        \textbf{Istilah} & \textbf{Artinya} \\ \hline
+        Resistor & Komponen yang menahan aliran arus listrik. Satuan hambatannya ohm ($\Omega$); $1\kohm = 1000\ohm$. \\ \hline
+        Tegangan & Beda ``tekanan'' listrik antara dua titik, satuannya volt (V). \\ \hline
+        Pembagi tegangan & Dua resistor seri yang membagi tegangan sumber. Tegangan di resistor bawah adalah $V_s \cdot \dfrac{R_{bawah}}{R_{atas} + R_{bawah}}$. \\ \hline
+        Galvanometer & Alat yang sangat peka untuk mendeteksi arus kecil. Pada percobaan, perannya digantikan voltmeter. \\ \hline
+        Seimbang & Kondisi ketika tidak ada arus yang mengalir lewat alat pendeteksi di tengah jembatan. \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Apa Itu Jembatan Wheatstone}
+
+\subsection{Susunan Rangkaian}
+Jembatan Wheatstone terdiri dari empat resistor yang disusun berbentuk belah ketupat, dengan sumber tegangan di sepasang sudut yang berseberangan dan alat pendeteksi (galvanometer) di sepasang sudut lainnya (Gambar \ref{fig:wheatstone}).
+
+\begin{itemize}
+    \item $P$ dan $Q$ adalah titik tempat sumber tegangan $V_s$ dihubungkan.
+    \item Dari $P$ ke $Q$ ada dua jalur: jalur kiri melewati $R_1$ lalu $R_2$, dan jalur kanan melewati $R_3$ lalu $R_x$.
+    \item $M$ adalah titik di antara $R_1$ dan $R_2$, sedangkan $N$ adalah titik di antara $R_3$ dan $R_x$.
+    \item Galvanometer $G$ dipasang di antara $M$ dan $N$, sehingga ``menjembatani'' kedua jalur. Dari sinilah nama jembatan berasal.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.9,
+        rbox/.style={draw,fill=white,minimum width=7mm,minimum height=2.6mm,inner sep=0pt,sloped},
+        term/.style={circle,fill,inner sep=1.5pt}]
+        \node[term,label=above right:$P$] (P) at (0,2) {};
+        \node[term,label=left:$M$] (M) at (-2,0) {};
+        \node[term,label=right:$N$] (N) at (2,0) {};
+        \node[term,label=below right:$Q$] (Q) at (0,-2) {};
+        \draw (P) -- node[rbox]{} (M);
+        \draw (P) -- node[rbox]{} (N);
+        \draw (M) -- node[rbox]{} (Q);
+        \draw (N) -- node[rbox]{} (Q);
+        \node[above left] at (-1,1) {$R_1$};
+        \node[above right] at (1,1) {$R_3$};
+        \node[below left] at (-1,-1) {$R_2$};
+        \node[below right] at (1,-1) {$R_x$};
+        % galvanometer
+        \draw (M) -- (-0.4,0);
+        \draw (0.4,0) -- (N);
+        \node[circle,draw,minimum size=7mm] at (0,0) {$G$};
+        % sumber tegangan
+        \draw (P) -- (0,2.7) -- (-4,2.7) -- (-4,0.5);
+        \draw (-4,-0.5) -- (-4,-2.7) -- (0,-2.7) -- (Q);
+        \node[circle,draw,minimum size=8mm] at (-4,0) {$V_s$};
+        \node[above right] at (-4,0.45) {$+$};
+    \end{tikzpicture}
+    \caption{Jembatan Wheatstone dengan galvanometer $G$ di antara $M$ dan $N$}
+    \label{fig:wheatstone}
+\end{figure}
+
+Resistor $R_x$ adalah resistor yang nilainya belum diketahui, sedangkan $R_1$, $R_2$, dan $R_3$ adalah resistor pembanding yang nilainya diketahui. Salah satunya biasanya dibuat dapat diatur (variabel).
+
+\subsection{Gagasan Utama: Menyeimbangkan Dua Jalur}
+Bayangkan dua jalur dari $P$ ke $Q$ sebagai dua tangga yang sama-sama membagi tegangan sumber menjadi dua bagian. Titik $M$ dan $N$ adalah ``anak tangga'' di tengah masing-masing jalur. Jika kedua anak tangga itu berada pada tegangan yang sama, maka tidak ada beda tegangan di antara keduanya dan galvanometer tidak menunjukkan arus. Kondisi ini disebut \textbf{seimbang}.
+
+Kita menyeimbangkan jembatan dengan mengubah salah satu resistor pembanding sampai galvanometer menunjuk nol. Pada saat itu, nilai $R_x$ dapat dihitung dari ketiga resistor lainnya.
+
+\subsection{Rumus Kondisi Seimbang}
+Jembatan seimbang apabila
+\[
+\frac{R_1}{R_2} = \frac{R_3}{R_x}
+\qquad \text{sehingga} \qquad
+R_x = \frac{R_2 \cdot R_3}{R_1}
+\]
+Cara mengingatnya: hasil kali resistor yang saling berseberangan sama besar, yaitu $R_1 \cdot R_x = R_2 \cdot R_3$.
+
+\section{Mengapa Rumusnya Seperti Itu}
+
+Rumus kondisi seimbang bukan hafalan. Ia muncul dari satu gagasan sederhana, yaitu pembagi tegangan.
+
+\subsection{Tegangan di Titik $M$ dan $N$}
+Saat galvanometer tidak dialiri arus (kondisi seimbang), kedua jalur bekerja sendiri-sendiri sebagai pembagi tegangan.
+
+Pada jalur kiri, arus yang mengalir melewati $R_1$ dan $R_2$ yang tersusun seri adalah
+\[
+I_{kiri} = \frac{V_s}{R_1 + R_2}
+\]
+Tegangan di titik $M$ (terhadap $Q$) sama dengan tegangan di $R_2$:
+\[
+V_M = I_{kiri} \cdot R_2 = V_s \cdot \frac{R_2}{R_1 + R_2}
+\]
+Dengan cara yang sama pada jalur kanan:
+\[
+V_N = V_s \cdot \frac{R_x}{R_3 + R_x}
+\]
+
+\subsection{Penurunan Syarat Seimbang}
+Galvanometer tidak menunjukkan arus bila tidak ada beda tegangan di antara $M$ dan $N$, yaitu $V_M = V_N$:
+\[
+V_s \cdot \frac{R_2}{R_1 + R_2} = V_s \cdot \frac{R_x}{R_3 + R_x}
+\]
+Tegangan sumber $V_s$ ada di kedua sisi sehingga dapat dicoret. Hasil ini menunjukkan bahwa syarat seimbang \textbf{tidak bergantung pada besar tegangan sumber}.
+\[
+\frac{R_2}{R_1 + R_2} = \frac{R_x}{R_3 + R_x}
+\]
+Kalikan silang:
+\[
+R_2 (R_3 + R_x) = R_x (R_1 + R_2)
+\]
+Buka kurung:
+\[
+R_2 R_3 + R_2 R_x = R_x R_1 + R_x R_2
+\]
+Suku $R_2 R_x$ ada di kedua sisi sehingga saling menghilang:
+\[
+R_2 R_3 = R_1 R_x
+\qquad \Longrightarrow \qquad
+R_x = \frac{R_2 \, R_3}{R_1}
+\]
+Terbukti.
+
+\subsection{Contoh Angka}
+Misalkan $R_1 = 1\kohm$, $R_3 = 1\kohm$, dan $R_2$ diatur sampai jembatan seimbang pada $R_2 = 2{,}2\kohm$. Maka
+\[
+R_x = \frac{2{,}2 \cdot 1}{1} = 2{,}2\kohm
+\]
+Pengecekan dengan $V_s = 5$ V: $V_M = 5 \cdot \dfrac{2{,}2}{1 + 2{,}2} = 3{,}4375$ V dan $V_N = 5 \cdot \dfrac{2{,}2}{1 + 2{,}2} = 3{,}4375$ V. Keduanya sama, sehingga tidak ada arus lewat galvanometer.
+
+\subsection{Jika Jembatan Tidak Seimbang}
+Bila $R_x$ berubah, $V_M$ dan $V_N$ tidak lagi sama dan muncul tegangan keluaran
+\[
+V_{out} = V_M - V_N = V_s \left( \frac{R_2}{R_1 + R_2} - \frac{R_x}{R_3 + R_x} \right)
+\]
+Kasus yang paling sering dipakai pada sensor adalah ketika awalnya $R_1 = R_2 = R_3 = R$ dan $R_x$ berubah menjadi $R + \Delta R$. Maka $V_M = V_s/2$ dan $V_N = V_s \dfrac{R + \Delta R}{2R + \Delta R}$, sehingga
+\[
+V_{out} = V_s \cdot \frac{(2R + \Delta R) - 2(R + \Delta R)}{2(2R + \Delta R)}
+= -\,V_s \cdot \frac{\Delta R}{2(2R + \Delta R)}
+\]
+Jika perubahannya kecil ($\Delta R \ll R$), hasilnya mendekati
+\[
+V_{out} \approx -\,V_s \cdot \frac{\Delta R}{4R}
+\]
+Artinya, tegangan keluaran sebanding dengan perubahan hambatan. Tanda minus hanya menunjukkan bahwa $V_N$ lebih besar dari $V_M$ ketika $R_x$ membesar. Sebagai contoh, dengan $R = 1\kohm$, $\Delta R = 100\ohm$, dan $V_s = 5$ V, hasil tepatnya $-0{,}119$ V, sedangkan hampirannya $-0{,}125$ V.
+
+Perlu diketahui, perhitungan ini mengabaikan hambatan galvanometer. Jika galvanometer punya hambatan dan arus mengalir lewat jembatan tengah, rangkaian tidak lagi dapat dihitung dengan seri-paralel biasa. Penyelesaian lengkapnya memakai transformasi Y-$\Delta$ yang dibahas pada dokumen berikutnya.
+
+\section{Mengapa Penting dan Dipakai untuk Apa}
+
+\subsection{Kegunaan Utama}
+\begin{enumerate}
+    \item \textbf{Mengukur hambatan dengan teliti.} Jembatan ini memakai \textit{metode nol}: yang dicari hanyalah saat galvanometer menunjuk nol. Hasilnya tidak bergantung pada besar tegangan sumber dan tidak memerlukan alat ukur yang terkalibrasi, cukup alat yang mampu mendeteksi nol dengan peka.
+    \item \textbf{Sensor yang mengubah besaran fisik menjadi tegangan.} Banyak sensor bekerja dengan mengubah hambatan, misalnya \textit{strain gauge} (regangan) pada timbangan digital dan sel beban (\textit{load cell}), \textit{thermistor} dan RTD (suhu), serta LDR (cahaya). Jembatan Wheatstone mengubah perubahan hambatan yang kecil menjadi tegangan yang bisa dibaca.
+    \item \textbf{Pembacaan perubahan kecil yang akurat.} Saat jembatan dalam keadaan awal seimbang, keluarannya nol. Setiap perubahan kecil langsung tampak sebagai tegangan, dan tegangan kecil itu bisa dikuatkan tanpa terganggu nilai dasarnya. Cara ini juga membantu meredam pengaruh suhu bila lebih dari satu resistor jembatan berupa sensor.
+    \item \textbf{Robotika dan sistem tertanam (\textit{embedded}).} Sensor gaya pada lengan robot dan modul timbangan berbasis \textit{load cell} memakai jembatan Wheatstone, lalu keluarannya dikuatkan dan dibaca mikrokontroler.
+    \item \textbf{Dasar konsep rangkaian.} Pembagi tegangan dan pengukuran selisih (diferensial) yang dipakai di sini menjadi dasar banyak rangkaian lain. Analisis jembatan yang tidak seimbang secara lengkap juga menjadi alasan utama ditemukannya transformasi Y-$\Delta$.
+\end{enumerate}
+
+\subsection{Sejarah Singkat}
+Rangkaian ini pertama kali dijelaskan oleh Samuel Hunter Christie pada tahun 1833. Charles Wheatstone mempopulerkannya sekitar tahun 1843 sehingga namanya yang melekat. Pada masa itu pengukuran hambatan sangat penting untuk telegraf dan kabel komunikasi, dan jembatan ini memberi cara yang jauh lebih teliti dibandingkan membandingkan arus secara langsung.
+
+\section{Batasan yang Perlu Diingat}
+\begin{enumerate}
+    \item Ketelitian hasil bergantung pada ketelitian resistor pembanding dan kepekaan alat pendeteksi nol.
+    \item Untuk hambatan yang sangat kecil, hambatan kabel dan kontak ikut terukur dan mengganggu hasil. Pengukuran seperti itu memerlukan variasi lain yang disebut jembatan Kelvin.
+    \item Arus yang mengalir dapat memanaskan resistor atau sensor sehingga nilainya ikut berubah.
+    \item Hubungan tegangan keluaran dengan perubahan hambatan hanya mendekati linear untuk perubahan kecil.
+    \item Tegangan keluaran sensor umumnya sangat kecil sehingga biasanya perlu penguat.
+\end{enumerate}
+
+\section{Percobaan Sederhana}
+
+Dua percobaan singkat berikut membuktikan syarat kondisi seimbang dan perilaku jembatan saat tidak seimbang.
+
+\subsection{Alat dan Hal yang Perlu Diperhatikan}
+\begin{itemize}
+    \item Alat: breadboard, kabel jumper, multimeter digital, sumber tegangan DC 5 V (catu daya atau pin 5V Arduino Uno), potensiometer $10\kohm$, dan resistor $\tfrac{1}{4}$ W bernilai $820\ohm$, $1\kohm$ (3 buah), $1{,}1\kohm$, $1{,}2\kohm$, $1{,}5\kohm$, $2{,}2\kohm$, dan $4{,}7\kohm$.
+    \item Ukur setiap resistor lebih dulu dan pakai nilai terukur dalam perhitungan, sebab toleransi resistor umumnya 5\%.
+    \item Mengukur hambatan hanya boleh dilakukan saat rangkaian \textbf{tidak diberi daya}.
+    \item Galvanometer digantikan voltmeter digital pada skala terkecil yang tersedia (milivolt) yang dipasang di antara $M$ dan $N$.
+\end{itemize}
+
+\subsection{Percobaan 1: Mencari Hambatan Tak Diketahui}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Rangkai jembatan seperti Gambar \ref{fig:wheatstone} dengan $R_1 = 1\kohm$, $R_3 = 1\kohm$, $R_x = 2{,}2\kohm$, dan potensiometer $10\kohm$ sebagai $R_2$ (dipakai sebagai resistor variabel: sambungkan satu ujung dan kaki tengahnya). Pasang voltmeter di antara $M$ dan $N$ sebagai pengganti $G$.
+    \item Nyalakan sumber 5 V. Putar potensiometer perlahan sampai voltmeter menunjukkan sedekat mungkin dengan 0 V.
+    \item Matikan sumber. Lepaskan potensiometer dari rangkaian tanpa memutarnya, lalu ukur hambatannya dengan ohmmeter. Catat sebagai $R_2$ pada Tabel \ref{tab:hasil1}.
+    \item Hitung $R_x = R_2 R_3 / R_1$. Ukur juga $R_x$ langsung dengan ohmmeter, lalu bandingkan.
+    \item Ulangi langkah 1 sampai 4 dengan $R_x = 4{,}7\kohm$.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil Percobaan 1 (jembatan seimbang)}
+    \label{tab:hasil1}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{$R_x$ nominal} & \textbf{$R_2$ saat seimbang} & \textbf{$R_x$ hitung} & \textbf{$R_x$ ukur langsung} & \textbf{Selisih (\%)} \\ \hline
+        $2{,}2\kohm$ & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.2cm} \\ \hline
+        $4{,}7\kohm$ & & & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} berapa nilai $R_2$ saat seimbang dan apakah sesuai dengan prediksi $R_x$ (karena $R_1 = R_3$)? Apa penyebab selisih yang muncul (toleransi resistor, kepekaan voltmeter, posisi potensiometer yang sulit tepat)?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\subsection{Percobaan 2: Jembatan Tidak Seimbang}
+\textbf{Prosedur:}
+\begin{enumerate}
+    \item Rangkai jembatan dengan $R_1 = R_2 = R_3 = 1\kohm$. Pasang voltmeter di antara $M$ dan $N$ (probe merah di $M$, probe hitam di $N$).
+    \item Pasang $R_x$ bergantian: $820\ohm$, $1\kohm$, $1{,}1\kohm$, $1{,}2\kohm$, dan $1{,}5\kohm$. Setiap ganti resistor, matikan sumber lebih dulu.
+    \item Untuk setiap $R_x$, nyalakan sumber 5 V dan catat tegangan $V_{out} = V_M - V_N$ pada Tabel \ref{tab:hasil2}.
+    \item Hitung teori dengan $V_{out} = V_s \left( \dfrac{R_2}{R_1 + R_2} - \dfrac{R_x}{R_3 + R_x} \right)$. Nilai acuan nominal: $+0{,}247$ V ($820\ohm$), $0$ V ($1\kohm$), $-0{,}119$ V ($1{,}1\kohm$), $-0{,}227$ V ($1{,}2\kohm$), dan $-0{,}500$ V ($1{,}5\kohm$).
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6}
+    \caption{Hasil Percobaan 2 (jembatan tidak seimbang)}
+    \label{tab:hasil2}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{$R_x$ nominal} & \textbf{$R_x$ terukur} & \textbf{$V_{out}$ terukur} & \textbf{$V_{out}$ teori} & \textbf{Selisih (\%)} \\ \hline
+        $820\ohm$ & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.5cm} & \hspace{1.2cm} \\ \hline
+        $1\kohm$ & & & & \\ \hline
+        $1{,}1\kohm$ & & & & \\ \hline
+        $1{,}2\kohm$ & & & & \\ \hline
+        $1{,}5\kohm$ & & & & \\ \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analisis:} bagaimana tanda dan besar $V_{out}$ berubah ketika $R_x$ lebih kecil atau lebih besar dari $1\kohm$? Pada $1{,}1\kohm$, seberapa dekat hasil ukur dengan hampiran $-V_s \Delta R/(4R)$? Bagaimana hal ini menjelaskan mengapa jembatan cocok dipakai untuk sensor?
+
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}\\
+\noindent\rule{\textwidth}{0.4pt}
+
+\section{Penutup}
+Jembatan Wheatstone pada dasarnya adalah dua pembagi tegangan yang dibandingkan. Ketika kedua pembagi menghasilkan tegangan yang sama di titik tengahnya, jembatan seimbang dan hambatan yang tidak diketahui dapat dihitung dari tiga resistor lainnya, tanpa bergantung pada tegangan sumber. Ketika tidak seimbang, tegangan keluarannya mencerminkan perubahan hambatan, sehingga rangkaian ini cocok untuk sensor.
+
+Percobaan menunjukkan kedua kondisi tersebut. Untuk menghitung jembatan tidak seimbang secara lengkap, termasuk pengaruh hambatan alat pendeteksi di tengah, diperlukan teknik transformasi Y-$\Delta$ yang dibahas pada dokumen berikutnya.
+
+\end{document}
