@@ -1,0 +1,46 @@
+% ==========================================================
+% preamble.tex
+% Pengaturan bersama untuk semua modul Modul Elektronika.
+% Dipakai lewat: \input{../common/preamble}
+% Jangan taruh \documentclass di sini; tetap di tiap modul.
+% ==========================================================
+
+% --- Tata letak halaman ---
+\usepackage[a4paper,margin=1.5in]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{6pt}
+\usepackage{indentfirst}
+
+% --- Gambar, tabel, dan matematika ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+
+% --- Bahasa ---
+\usepackage[bahasa]{babel}
+
+% --- Header dan footer ---
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\setlength{\headheight}{14.5pt}
+
+% --- Singkatan satuan ---
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\kohm}{\,\mathrm{k}\Omega}
+\newcommand{\Mohm}{\,\mathrm{M}\Omega}
+
+% --- Judul header (diisi di tiap modul lewat \renewcommand) ---
+\newcommand{\judulheader}{}
+
+\fancypagestyle{custom}{
+    \fancyhf{}
+    \fancyhead[R]{\judulheader}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \fancyfoot[L]{Fakultas Ilmu Komputer - Universitas Brawijaya}
+    \fancyfoot[R]{\thepage}
+    \renewcommand{\footrulewidth}{0.4pt}
+}
